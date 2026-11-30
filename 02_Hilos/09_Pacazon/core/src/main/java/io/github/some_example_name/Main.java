@@ -33,6 +33,8 @@ public class Main extends ApplicationAdapter {
     private final Texture[] almacenImagenes = new Texture[6];
     private Sprite almacenSprite;
 
+
+
     @Override
     public void create() {
         // Controlador de las imagenes
