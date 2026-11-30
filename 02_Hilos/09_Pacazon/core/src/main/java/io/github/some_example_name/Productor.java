@@ -9,6 +9,13 @@ public class Productor implements Runnable{
 
     @Override
     public void run(){
-
+        try{
+            while(!Thread.currentThread().isInterrupted()) {
+                Thread.sleep(2000);
+                almacen.almacenar();
+            }
+        } catch (InterruptedException e){
+            Thread.currentThread().interrupt();
+        }
     }
 }

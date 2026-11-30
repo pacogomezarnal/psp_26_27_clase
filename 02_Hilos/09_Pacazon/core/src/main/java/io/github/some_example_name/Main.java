@@ -12,6 +12,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
@@ -33,6 +36,11 @@ public class Main extends ApplicationAdapter {
     private final Texture[] almacenImagenes = new Texture[6];
     private Sprite almacenSprite;
 
+    //PRODUCCION&LOGISTICA&ALMACEN
+    Almacen almacen;
+    private Thread hiloProductor;
+    private Thread hiloLogistica;
+    private final Queue<Boolean> avisosPaquetes = new ConcurrentLinkedQueue<>();
 
 
     @Override
@@ -67,9 +75,17 @@ public class Main extends ApplicationAdapter {
 
         // Codigo a borrar
         // Probamos a lanzar un paquete
-        crearPaquete();
+        // crearPaquete();
 
         // PRODUCTOR-CONSUMIDOR
+        almacen = new Almacen();
+        hiloProductor = new Thread(new Productor(almacen),"Productor");
+        hiloLogistica = new Thread(new Logistica(almacen,avisosPaquetes),"Logistica");
+
+        // arrancamos los hilos
+        hiloProductor.start();
+        hiloLogistica.start();
+
 
     }
 
@@ -77,6 +93,19 @@ public class Main extends ApplicationAdapter {
     public void render() {
         //Pinta el color del fondo
         ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+
+        // Cuando Logistica avisa de paquete lo lanza
+        while (avisosPaquetes.poll()!=null){
+            crearPaquete();
+        }
+
+        //Actualizamos la barra de paquetes desde almacen
+        int paquetesAlmacenados = almacen.getPaquetesAlmacenados();
+        almacenSprite.setRegion(almacenImagenes[paquetesAlmacenados]);
+        almacenSprite.setPosition(
+            10f,
+            Math.max(0f,Gdx.graphics.getHeight()-almacenSprite.getRegionHeight()-10f)
+        );
         //Velocidad de la camioneta
         float delta = Gdx.graphics.getDeltaTime();
         float desplazamiento = velocidadCamioneta * delta;
